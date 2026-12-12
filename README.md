@@ -1,0 +1,3 @@
+# deepseek-web-translator
+
+初始化中…
