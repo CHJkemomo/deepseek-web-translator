@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --accent:#1f6feb; --bg:#f4f6f9; --card:#fff; --text:#1f2329; --muted:#8a919f; --border:#e5e8ee; }
+  * { box-sizing: border-box; }
+  body { width: 340px; margin: 0; font: 13px/1.55 -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif; color: var(--text); background: var(--bg); max-height: 600px; overflow-y: auto; }
+  .hd { display:flex; align-items:center; gap:9px; padding: 13px 14px 11px; background: var(--card); border-bottom:1px solid var(--border); position: sticky; top:0; z-index:5; }
+  .logo { width:28px; height:28px; border-radius:8px; background:linear-gradient(135deg,#1f6feb,#5338d6); color:#fff; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:600; }
+  .tt { font-weight:600; font-size:14px; }
+  .ver { margin-left:auto; color:var(--muted); font-size:11px; background:#f0f2f6; padding:2px 8px; border-radius:9px; }
+  .actions { display:flex; gap:8px; padding: 12px 12px 0; }
+  .btn { flex:1; border:none; border-radius:10px; padding:11px 0; font-size:13px; font-weight:600; cursor:pointer; box-shadow:0 1px 2px rgba(20,40,80,.08); }
+  .btn.primary { background:var(--accent); color:#fff; }
+  .btn.ghost { background:var(--card); color:#3a4a66; border:1px solid var(--border); }
+  .btn:hover { filter:brightness(0.96); }
+  .sec { background:var(--card); margin:10px 12px 0; border-radius:12px; padding:12px 14px; box-shadow:0 1px 2px rgba(20,40,80,.05); }
+  .sec h2 { margin:0 0 10px; font-size:11px; color:var(--muted); font-weight:700; letter-spacing:1px; }
+  .field { margin-bottom:10px; }
+  .field:last-child { margin-bottom:0; }
+  label { display:block; font-size:12px; color:#5a6472; margin-bottom:4px; }
+  input[type=text], input[type=password], select { width:100%; padding:7px 9px; border:1px solid var(--border); border-radius:8px; font-size:13px; background:#fbfcfe; color:var(--text); }
+  input:focus, select:focus { outline:2px solid rgba(31,111,235,.22); border-color:var(--accent); }
+  .row { display:flex; gap:8px; align-items:center; }
+  .row input { flex:1; }
+  .linkbtn { flex:none; background:none; border:none; color:var(--accent); cursor:pointer; font-size:12px; font-weight:600; padding:4px 2px; }
+  .switch { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; cursor:pointer; }
+  .switch .lbl { font-size:13px; color:var(--text); }
+  .switch .sub { font-size:11px; color:var(--muted); }
+  .switch input { display:none; }
+  .track { width:38px; height:22px; border-radius:11px; background:#d4d9e2; position:relative; transition:.18s; flex:none; }
+  .track::after { content:''; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:#fff; transition:.18s; box-shadow:0 1px 3px rgba(0,0,0,.25); }
+  .switch input:checked + .track { background:var(--accent); }
+  .switch input:checked + .track::after { left:19px; }
+  .kbd { display:inline-block; padding:0 6px; border:1px solid var(--border); border-bottom-width:2px; border-radius:5px; background:#f2f4f8; font-size:11px; color:#5a6472; }
+  #status { text-align:center; color:var(--muted); font-size:12px; min-height:16px; padding:6px 12px 0; }
+  #status.ok { color:#16a34a; }
+  #status.err { color:#dc2626; }
+  .hint { padding:10px 16px 14px; color:var(--muted); font-size:11px; line-height:1.7; }
+  .hint a { color:var(--accent); text-decoration:none; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+  <div class="hd">
+    <div class="logo">译</div>
+    <div class="tt">DeepSeek 网页翻译</div>
+    <div class="ver" id="ver"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn primary" id="translate">整页翻译</button>
+    <button class="btn ghost" id="restore">还原原文</button>
+  </div>
+
+  <div class="sec">
+    <h2>自动翻译</h2>
+    <label class="switch">
+      <span>
+        <span class="lbl">新页面自动翻译</span><br>
+        <span class="sub" id="cmdHint">快捷键 Alt+Shift+A 随时开关</span>
+      </span>
+      <input type="checkbox" id="autoTranslate"><span class="track"></span>
+    </label>
+    <div class="field" style="margin-top:6px;">
+      <label for="cmdShortcut">快捷键（点输入框后直接按组合键，留空清除）</label>
+      <div class="row">
+        <input id="cmdShortcut" type="text" placeholder="Alt+Shift+A" autocomplete="off">
+        <button class="linkbtn" id="cmdApply">应用</button>
+      </div>
+      <div class="row hidden" id="openShortcutsPage" style="margin-top:6px;">
+        <button class="linkbtn">打不开？点这里去浏览器快捷键设置页 →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>翻译</h2>
+    <div class="field">
+      <label for="apiKey">DeepSeek API Key</label>
+      <div class="row">
+        <input id="apiKey" type="password" placeholder="sk-..." autocomplete="off">
+        <button class="linkbtn" id="testKey">测试</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="targetLang">目标语言</label>
+      <select id="targetLang">
+        <option>简体中文</option>
+        <option>繁體中文</option>
+        <option>English</option>
+        <option>日本語</option>
+        <option>한국어</option>
+        <option>Français</option>
+        <option>Deutsch</option>
+        <option>Español</option>
+        <option>Русский</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>图片识别</h2>
+    <div class="field">
+      <label for="ocrEngine">识别引擎</label>
+      <select id="ocrEngine">
+        <option value="local">本地引擎（免费 · 隐私 · 位置最准）</option>
+        <option value="cloud">云端视觉模型（更快）</option>
+      </select>
+    </div>
+    <div class="field hidden" id="fLocalModel">
+      <label for="ocrLangs">本地模型</label>
+      <select id="ocrLangs">
+        <option value="v6_small">PP-OCRv6 标准版（中/日/英，推荐）</option>
+        <option value="v6_tiny">PP-OCRv6 极速版（更快）</option>
+      </select>
+    </div>
+    <div class="hidden" id="fCloud">
+      <div class="field">
+        <label for="cloudProvider">服务商</label>
+        <select id="cloudProvider">
+          <option value="siliconflow">硅基流动 SiliconFlow（Qwen-VL）</option>
+          <option value="zhipu">智谱 GLM-4V-Flash</option>
+          <option value="custom">自定义（OpenAI 兼容）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="cloudOcrKey">云 OCR Key</label>
+        <input id="cloudOcrKey" type="password" placeholder="云服务的 key" autocomplete="off">
+      </div>
+      <div class="field hidden" id="fCustomUrl">
+        <label for="cloudBaseUrl">接口地址</label>
+        <input id="cloudBaseUrl" type="text" placeholder="https://.../v1">
+      </div>
+      <div class="field hidden" id="fCustomModel">
+        <label for="cloudModel">模型名</label>
+        <input id="cloudModel" type="text" placeholder="模型名">
+      </div>
+    </div>
+    <label class="switch">
+      <span class="lbl">译文覆盖到图片上</span>
+      <input type="checkbox" id="ocrOverlay"><span class="track"></span>
+    </label>
+    <div class="field" style="margin-top:8px;">
+      <label for="ocrFontScale">覆盖字号</label>
+      <select id="ocrFontScale">
+        <option value="0.42">偏小</option>
+        <option value="0.55" selected>适中</option>
+        <option value="0.7">偏大</option>
+      </select>
+    </div>
+    <label class="switch">
+      <span class="lbl">悬停图片显示「译图」按钮</span>
+      <input type="checkbox" id="ocrHover"><span class="track"></span>
+    </label>
+  </div>
+
+  <div id="status"></div>
+  <p class="hint">
+    Key 仅保存在本机浏览器。DeepSeek Key：<a href="https://platform.deepseek.com/api_keys" target="_blank">platform.deepseek.com</a><br>
+    云 OCR Key：<a href="https://cloud.siliconflow.cn" target="_blank">硅基流动</a> / <a href="https://bigmodel.cn" target="_blank">智谱</a>（均有免费额度）
+  </p>
+  <script src="popup.js"></script>
+</body>
+</html>
